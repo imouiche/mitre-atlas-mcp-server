@@ -12,3 +12,6 @@ uv.lock
 
 # mcp-publisher writes auth tokens here; never commit them
 .mcpregistry_*
+
+# Draft article, kept locally and not published with the code
+medium.md
