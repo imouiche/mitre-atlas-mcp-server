@@ -2,9 +2,9 @@
 
 # MITRE ATLAS MCP Server
 
-**17 MCP tools that threat-model AI and agentic systems against [MITRE ATLAS](https://atlas.mitre.org/)**
+**18 MCP tools that threat-model AI and agentic systems against [MITRE ATLAS](https://atlas.mitre.org/)**
 
-[![MCP tools](https://img.shields.io/badge/MCP%20tools-17-0b7285)](#tools)
+[![MCP tools](https://img.shields.io/badge/MCP%20tools-18-0b7285)](#tools)
 [![ATLAS](https://img.shields.io/badge/ATLAS-v2026.10-1864ab)](https://atlas.mitre.org/)
 [![CoSAI Risk Map](https://img.shields.io/badge/CoSAI-Risk%20Map-5f3dc4)](https://github.com/cosai-oasis/secure-ai-tooling)
 [![Cross-maps](https://img.shields.io/badge/cross--maps-ATT%26CK%20%7C%20OWASP%20%7C%20STRIDE%20%7C%20NIST-e8590c)](#cross-framework)
@@ -136,6 +136,7 @@ not invented here.
 | `get_case_study` | One case study with its **ordered attack flow** - each step's tactic, technique, and what the operator actually did |
 | `search_case_studies` | By text, by type (27 `Incident`, 50 `Exercise`), or by technique employed |
 | `get_software` | Attacker tooling ATLAS catalogues |
+| `update_atlas_data` | Download a newer ATLAS release and serve it instead of the shipped one |
 
 ### Cross-framework
 
@@ -340,7 +341,7 @@ stop a server from starting, are in [atlas_usage.md](atlas_usage.md).
 
 <div align="center">
 
-<a href="https://mcprush.com/to/imouiche-mitre-atlas-mcp?ref=badge"><img width="380" height="200" src="https://mcprush.com/badge/imouiche-mitre-atlas-mcp/card.svg" alt="MITRE ATLAS MCP on MCPRush: security rating A, low access, no sign-in, 17 tools, 14 compatible clients" /></a>
+<a href="https://mcprush.com/to/imouiche-mitre-atlas-mcp?ref=badge"><img width="380" height="200" src="https://mcprush.com/badge/imouiche-mitre-atlas-mcp/card.svg" alt="MITRE ATLAS MCP on MCPRush: security rating A, low access, no sign-in, security A, low access, no sign-in" /></a>
 
 </div>
 
@@ -367,6 +368,37 @@ That last row matters more than it sounds. Upstream renumbers things: a recent
 CoSAI revision dropped a mapping the enrichment relied on, and a stale ATLAS id
 would quietly shorten a threat model rather than erroring. The tests catch that
 before a refresh lands.
+
+### Moving to a newer ATLAS release
+
+You do not have to wait for a new package. Ask the assistant:
+
+> Update your ATLAS data to the latest release.
+
+That calls `update_atlas_data`, which downloads the newest release into
+`~/.mitre-atlas-mcp-server/data` and serves it from then on. Pass a tag to pick
+a specific release, or ask it to check first without changing anything.
+
+To go back to the release shipped with the package, delete the directory:
+
+```bash
+rm -rf ~/.mitre-atlas-mcp-server/data
+```
+
+**A release is only installed if it still fits.** ATLAS retires ids as well as
+adding them: eight technique ids were removed between 2026.05 and 2026.10,
+including all three `AML.T0024` sub-techniques. The surface taxonomy and the
+CoSAI bridge name ids directly, so before switching, every technique id the
+taxonomy needs and every mitigation id CoSAI cites is checked against the
+candidate. A release that would break those is refused, naming the missing ids,
+and the current data keeps serving. The alternative is a threat model that
+quietly returns fewer techniques, which is worse than an error.
+
+`get_atlas_info` reports which copy is live and which release shipped with the
+package, so an answer can always be traced to its data.
+
+This is the only tool that uses the network, and only when you call it.
+Ordinary queries never do.
 
 ### Updating the pinned data
 

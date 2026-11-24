@@ -138,6 +138,7 @@ python3 -m json.tool "$HOME/Library/Application Support/Claude/claude_desktop_co
 |---|---|
 | `MITRE_ATLAS_PYTHON` | Point at a specific Python 3.12+ interpreter and skip virtualenv creation entirely. It must already have `mcp` and `pyyaml` installed. |
 | `MITRE_ATLAS_RUNTIME_DIR` | Move the cached virtualenv somewhere other than `~/.mitre-atlas-mcp-server/runtime`. |
+| `MITRE_ATLAS_DATA_DIR` | Move the downloaded ATLAS data cache. Default `~/.mitre-atlas-mcp-server/data`. |
 
 ## Step 4: restart Claude Desktop
 
@@ -147,7 +148,7 @@ process is only re-read on a full restart.
 ## Step 5: confirm it loaded
 
 Reopen Claude Desktop and look for the tools or connector indicator in the
-message composer. `mitre-atlas` should be listed with **17 tools**.
+message composer. `mitre-atlas` should be listed with **18 tools**.
 
 Then ask, as a plain message:
 
@@ -206,6 +207,27 @@ the operator actually did.
 
 The server also ships a prompt, `review_mcp_tool_surface`. Paste a list of an
 agent's tools and ask what an attacker controlling its input could make it do.
+
+## Keeping the data current
+
+The package ships ATLAS v2026.10. When MITRE publishes a newer release you can
+move to it yourself rather than waiting for a package update. Ask:
+
+> Update your ATLAS data to the latest release.
+
+It downloads into `~/.mitre-atlas-mcp-server/data` and serves that from then
+on. To go back to the shipped release, delete the directory:
+
+```bash
+rm -rf ~/.mitre-atlas-mcp-server/data
+```
+
+A release is installed only if every id the surface taxonomy and the CoSAI
+cross-mappings depend on still exists in it. If a release retires one, the
+update is refused with the missing ids listed and the current data keeps
+serving.
+
+Set `MITRE_ATLAS_DATA_DIR` to put that cache somewhere else.
 
 ## Troubleshooting
 

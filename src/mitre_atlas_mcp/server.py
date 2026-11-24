@@ -22,9 +22,9 @@ from .profile import SURFACES
 # Imported for the registration side effect: each module applies @mcp.tool()
 # to its own functions. Re-exported so `from .server import reference` keeps
 # working and linters do not flag the imports as unused.
-from .tools import crossmap, reference, threatmodel
+from .tools import crossmap, data, reference, threatmodel
 
-__all__ = ["mcp", "main", "crossmap", "reference", "threatmodel"]
+__all__ = ["mcp", "main", "crossmap", "data", "reference", "threatmodel"]
 
 logger = logging.getLogger(__name__)
 

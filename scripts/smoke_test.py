@@ -38,6 +38,8 @@ EXPECTED_TOOLS = {
     "map_atlas_to_attack",
     "map_attack_to_atlas",
     "map_technique_to_frameworks",
+    # data management
+    "update_atlas_data",
 }
 
 

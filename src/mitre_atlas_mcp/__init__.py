@@ -2,7 +2,7 @@
 
 # Single source of truth for the version. hatchling reads it from here, and
 # scripts/sync_version.py propagates it into package.json and server.json.
-__version__ = "0.1.4"
+__version__ = "0.2.0"
 
 # The vendored ATLAS release this build is pinned to. Bumped by
 # scripts/refresh_data.py, never by hand.

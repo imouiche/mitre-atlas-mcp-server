@@ -24,6 +24,7 @@ download step and no network dependency at runtime.
 from __future__ import annotations
 
 import functools
+import os
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -31,9 +32,47 @@ from typing import Any
 
 import yaml
 
-DATA_DIR = Path(__file__).parent / "atlas"
-ATLAS_YAML = DATA_DIR / "ATLAS.yaml"
-RELEASE_FILE = DATA_DIR / "RELEASE"
+#: The copy shipped inside the package. Always present, never written to.
+VENDORED_DIR = Path(__file__).parent / "atlas"
+
+#: Where update_atlas_data writes a newer release. Checked first, so a user can
+#: move to a new ATLAS release without waiting for a new package, and can
+#: revert by deleting the directory.
+CACHE_DIR = Path(
+    os.getenv("MITRE_ATLAS_DATA_DIR", Path.home() / ".mitre-atlas-mcp-server" / "data")
+).expanduser()
+
+# Retained for callers and tests that reference the vendored paths directly.
+DATA_DIR = VENDORED_DIR
+ATLAS_YAML = VENDORED_DIR / "ATLAS.yaml"
+RELEASE_FILE = VENDORED_DIR / "RELEASE"
+
+
+def active_data_dir() -> Path:
+    """The directory the server will actually read.
+
+    A cached release wins over the vendored one. update_atlas_data only
+    installs a release whose ids satisfy the surface taxonomy and the CoSAI
+    bridge, so a cache that exists has already been validated.
+    """
+    cached = CACHE_DIR / "ATLAS.yaml"
+    return CACHE_DIR if cached.exists() else VENDORED_DIR
+
+
+def data_source() -> dict[str, Any]:
+    """Which copy is live, for get_atlas_info to report."""
+    active = active_data_dir()
+    return {
+        "source": "cache" if active == CACHE_DIR else "vendored",
+        "path": str(active),
+        "release": _release_in(active),
+        "vendored_release": _release_in(VENDORED_DIR),
+    }
+
+
+def _release_in(directory: Path) -> str:
+    f = directory / "RELEASE"
+    return f.read_text(encoding="utf-8").strip() if f.exists() else "unknown"
 
 #: Object collections in the ATLAS YAML, mapped to the id prefix they use.
 COLLECTIONS: dict[str, str] = {
@@ -196,19 +235,22 @@ class AtlasData:
 
 @functools.lru_cache(maxsize=1)
 def get_atlas() -> AtlasData:
-    """Load and index the vendored ATLAS release. Cached for the process."""
-    if not ATLAS_YAML.exists():
+    """Load and index the active ATLAS release. Cached for the process.
+
+    Reads the user cache when one is present, otherwise the vendored copy.
+    Call ``get_atlas.cache_clear()`` after changing the cache on disk.
+    """
+    path = active_data_dir() / "ATLAS.yaml"
+    if not path.exists():
         raise FileNotFoundError(
-            f"ATLAS dataset missing at {ATLAS_YAML}. "
+            f"ATLAS dataset missing at {path}. "
             "Run scripts/refresh_data.py to download a pinned release."
         )
-    with ATLAS_YAML.open("r", encoding="utf-8") as fh:
+    with path.open("r", encoding="utf-8") as fh:
         raw = yaml.safe_load(fh)
     return AtlasData(raw)
 
 
 def pinned_release() -> str:
-    """Release tag of the vendored dataset, e.g. ``v2026.10``."""
-    if RELEASE_FILE.exists():
-        return RELEASE_FILE.read_text(encoding="utf-8").strip()
-    return "unknown"
+    """Release tag of the active dataset, e.g. ``v2026.10``."""
+    return _release_in(active_data_dir())
