@@ -6,7 +6,7 @@ from typing import Any
 
 from ..data.cosai_loader import get_cosai
 from ..app import mcp
-from ..data.loader import MATURITY_ORDER, PLATFORMS, get_atlas, pinned_release
+from ..data.loader import MATURITY_ORDER, PLATFORMS, data_source, get_atlas, pinned_release
 from ..views import (
     case_study_view,
     clean_text,
@@ -34,6 +34,9 @@ def get_atlas_info() -> dict[str, Any]:
     atlas = get_atlas()
     return {
         "pinned_release": pinned_release(),
+        # Whether a downloaded release is in use or the one shipped with the
+        # package, so an answer can be traced to the data that produced it.
+        "data_source": data_source(),
         **atlas.stats(),
         "cosai_risk_map": get_cosai().stats(),
     }

@@ -153,3 +153,21 @@ def test_tool_surfaces_a_network_failure_as_a_message(cache, monkeypatch):
     out = update_atlas_data()
     assert out["installed"] is False
     assert "could not reach" in out["error"]
+
+
+def test_get_atlas_info_reports_which_copy_is_live(cache):
+    """The README promises this, so it is asserted."""
+    from mitre_atlas_mcp.tools.reference import get_atlas_info
+
+    info = get_atlas_info()
+    assert info["data_source"]["source"] == "vendored"
+    assert info["data_source"]["vendored_release"] == "v2026.10"
+
+    cache.mkdir(parents=True)
+    shutil.copy(loader.VENDORED_DIR / "ATLAS.yaml", cache / "ATLAS.yaml")
+    (cache / "RELEASE").write_text("v9999.04\n")
+    get_atlas.cache_clear()
+    info = get_atlas_info()
+    assert info["data_source"]["source"] == "cache"
+    assert info["data_source"]["release"] == "v9999.04"
+    assert info["data_source"]["vendored_release"] == "v2026.10"
